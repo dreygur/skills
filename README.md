@@ -57,6 +57,22 @@ claude plugin install dreygur@dreygur
   only as a fallback or when it costs fewer tokens
 - **Secrets redacted** in commands, logs, commits and chat
 - **No AI attribution** in commits, PRs, comments, or docs
+- **Clean up before done**: scratch files, workbooks, dependency dirs, build output, debug prints
+  and background processes the session created go before the task is reported done, unless
+  asked to keep them
+
+## Hooks (plugin install only)
+
+A skill is read once and fades as the session grows. The plugin ships hooks that hold the rules
+in place:
+
+- Every prompt gets a short reminder of the always on rules (`hooks/reminder.md`).
+- A Write or Edit that adds an em or en dash is refused.
+- A commit Claude makes is checked for format and attribution; Claude amends a bad one.
+- Files and dirs new to the session, gitignored ones such as `node_modules`, `venv` or `target`
+  included, are listed once when Claude stops, so leftovers get deleted.
+
+Tests: `python3 -m unittest discover -s hooks/tests`
 
 ## Update
 
@@ -98,6 +114,9 @@ skills/
       review.md         # two axis review procedure and smell baseline
       patterns.md       # file ordering drill and prose rewrites
       behavior-examples.md  # wrong/right examples for each Karpathy principle
+hooks/
+  hooks.json            # reminder, dash guard, commit guard, leftovers check
+  tests/test_hooks.py   # runs each hook with a real event
 docs/out-of-scope.md    # ideas declined, with reasons
 CHANGELOG.md
 install.sh              # shell install / update (alternative to npx)

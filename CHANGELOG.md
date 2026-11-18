@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.5
+- Add plugin hooks: a per prompt reminder of the always on rules, a guard against new em and en dashes, a commit format check, and a Stop check for files and dirs left by the session, gitignored ones such as `node_modules`, `venv` and `target` included.
+- Add the Clean Up Before Done rule.
+- Commit examples in Writing Like a Human now use a capitalized subject with no `fix:` prefix, matching Commit Message Format.
+
 ## 2.14.4
 The skill is `dreygur-skill` everywhere. The plugin menu shows it as `/dreygur:dreygur-skill`, not `/dreygur:skill` as 2.14.0 said.
 

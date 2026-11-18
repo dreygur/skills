@@ -1,7 +1,7 @@
 ---
 name: dreygur-skill
 description: 'Use when writing any code for dreygur in Go, TypeScript, JavaScript, Rust, Python, or PHP/Laravel/WordPress. Trigger on "write code in my style", "follow my patterns", "use my architecture", "create a new project", "add a service/repository/handler", when ordering functions within a file, when writing tests or a commit message, when writing a README, doc, comment, or PR body that should not read as machine-written, or when reviewing code for style violations. Also applies the Karpathy behavior guidelines: think before coding, simplicity first, surgical changes, goal driven execution. Applies structured thinking (restate, three interpretations, strongest counter case, final answer) to judgment and design questions. Reviews plans and design docs with EGM before building, falling back to the workflow''s own review when EGM cannot run.'
-version: 2.14.4
+version: 2.14.5
 ---
 
 # dreygur Coding Style
@@ -206,6 +206,17 @@ Each layer earns its place by holding logic. Deletion test: imagine removing the
 
 ### Touch Only What the Task Requires
 Edit only the blocks this feature needs. Minimize the diff. Code outside the task stays as found, its comments and formatting included.
+
+### Clean Up Before Done
+Before reporting a task done, remove what the work left behind, unless dreygur asked for it or asked to keep it:
+
+- Scratch scripts, logs, dumps, workbooks and test artifacts you created. Temporary files go in the scratchpad or system temp dir, not the repo.
+- Dependency dirs and build output you created: `node_modules`, `venv`/`.venv`, `target`, `dist`, `build`, `__pycache__`. Gitignored still counts; ignored is not the same as wanted.
+- Debug prints and commented out code you added.
+- Servers, watchers and background processes you started.
+- Worktrees and branches you made.
+
+Delete only what this session created; a `node_modules` that was there before stays. Name anything kept in the report, with the reason. The plugin's Stop hook lists new entries once, gitignored ones included, as a check.
 
 ### Native Tools for Files, Shell for Commands
 Read, search and change files with the agent's own file tools (Read, Edit,
@@ -502,7 +513,7 @@ for _, batch := range chunk(users, 5) { ... }
 Write them in the same clipped register as the code. Sentence fragments are fine. Trailing periods optional, but stay consistent within a file.
 
 ### 8. Commit Messages Sound Like a Person
-- Imperative mood, present tense: `fix token refresh race`.
+- Imperative mood, present tense, capitalized: `Fix token refresh race`.
 - Say what changed and, when it is not obvious, why. A one line change gets a subject and nothing else.
 - Body length matches the diff: a short paragraph in plain sentences for a real change.
 - The dash rule (rule 1) covers subject and body.
@@ -513,7 +524,7 @@ Write them in the same clipped register as the code. Sentence fragments are fine
 feat: implement a comprehensive solution for token refresh — ensures seamless auth
 
 # right
-fix: coalesce concurrent token refreshes
+Coalesce concurrent token refreshes
 
 Two requests racing on an expired token each triggered a refresh and the
 second overwrote the first. Guard with the shared mutex.
@@ -571,6 +582,7 @@ To review a diff or branch, follow `references/review.md`. This list is its Stan
 - Abstraction, option, or feature beyond what was asked (single use strategy classes, unrequested config, error handling for impossible cases)
 - Drive by edit: reformatted lines, changed quote style, added type hints or docstrings, rewritten comments outside the task
 - Pre-existing dead code deleted, or orphans from the change left behind
+- Scratch file, workbook, dependency dir, build output, debug print or commented out code left from the work without being asked for
 - Task with no verifiable success criteria or no plan with verify steps
 - A file read, searched or edited through the shell or a script where a native file tool would do it at the same or lower cost
 
