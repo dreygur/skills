@@ -117,7 +117,7 @@ class LeftoversTest(unittest.TestCase):
 
   def setUp(self) -> None:
     self.root = make_repo(self)
-    self.env = dict(os.environ, TMPDIR=scratch_dir(self))
+    self.env = dict(os.environ, CLAUDE_PLUGIN_DATA=scratch_dir(self))
     self.event = {'cwd': self.root, 'session_id': 's1'}
     self.touch('before.txt')
     self.touch('node_modules/old/index.js')

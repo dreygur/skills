@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.14.6
+The leftovers hook keeps its state under `${CLAUDE_PLUGIN_DATA}` or `~/.cache`, in a private dir, and writes through a temp file and rename. Shared `/tmp` let another user plant a symlink.
+
 ## 2.14.5
 - Add plugin hooks: a per prompt reminder of the always on rules, a guard against new em and en dashes, a commit format check, and a Stop check for files and dirs left by the session, gitignored ones such as `node_modules`, `venv` and `target` included.
 - Add the Clean Up Before Done rule.

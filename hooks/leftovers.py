@@ -20,7 +20,8 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from shared import block, read_event
 
-STATE_DIR = os.path.join(tempfile.gettempdir(), 'dreygur-leftovers')
+STATE_NAME = 'dreygur-leftovers'
+PRIVATE_DIR_MODE = 0o700
 LIST_MAX = 20
 IGNORED_TAG = '  (gitignored)'
 REASON = ('[!] New since this session started:\n{entries}\n'
@@ -73,8 +74,10 @@ def _scan(cwd: str) -> Tuple[str, Set[str]]:
 
 
 def _state_path(session_id: str, base: str) -> str:
+  # Per user, never shared /tmp: another user could plant a symlink there.
+  root = os.environ.get('CLAUDE_PLUGIN_DATA') or os.path.expanduser('~/.cache')
   place = hashlib.sha1(base.encode()).hexdigest()[:12]
-  return os.path.join(STATE_DIR, f'{session_id}-{place}.txt')
+  return os.path.join(root, STATE_NAME, f'{session_id}-{place}.txt')
 
 
 def _load(path: str) -> Optional[Set[str]]:
@@ -85,9 +88,14 @@ def _load(path: str) -> Optional[Set[str]]:
 
 
 def _save(path: str, entries: Set[str]) -> None:
-  os.makedirs(STATE_DIR, exist_ok=True)
-  with open(path, 'w', encoding='utf-8') as handle:
+  directory = os.path.dirname(path)
+  os.makedirs(directory, mode=PRIVATE_DIR_MODE, exist_ok=True)
+
+  # Write beside the target, then rename: never follows a planted link.
+  descriptor, temp = tempfile.mkstemp(dir=directory)
+  with os.fdopen(descriptor, 'w', encoding='utf-8') as handle:
     handle.write('\n'.join(sorted(entries)))
+  os.replace(temp, path)
 
 
 def snapshot(event: Dict[str, Any]) -> None:
