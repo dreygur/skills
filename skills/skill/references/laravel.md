@@ -16,6 +16,28 @@ package/
 └── composer.json
 ```
 
+## Workspace Layout
+A large Laravel app splits its use cases into local Composer packages under `packages/`, loaded through a `path` repository (SKILL.md Universal Rule 14). The container is the factory: each package's ServiceProvider binds its contract to the implementation that config picks.
+```
+composer.json           # "repositories": [{"type": "path", "url": "packages/*"}]
+packages/
+├── store/              # Contracts/Store.php, StoreServiceProvider
+├── store-sqlite/       # implements Contracts\Store
+├── ingest/             # Services/IngestService.php
+└── wayback/            # library: nothing project specific
+app/                    # controllers call services only
+```
+```php
+public function register(): void
+{
+    $this->app->singleton(Store::class, fn () => match (config('store.driver')) {
+        'sqlite' => new SqliteStore(config('store.url')),
+        'pgsql' => new PgStore(config('store.url')),
+        default => throw new InvalidArgumentException('unknown store driver: '.config('store.driver')),
+    });
+}
+```
+
 ## ServiceProvider
 ```php
 class PackageServiceProvider extends ServiceProvider {

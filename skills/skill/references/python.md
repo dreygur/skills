@@ -8,6 +8,29 @@ Tests/
 └── test_general.py
 ```
 
+## Workspace Layout
+One uv workspace package per use case, apps apart (SKILL.md Universal Rule 14). The package layout above is the inside of one member.
+```
+pyproject.toml          # [tool.uv.workspace] members = ["packages/*", "apps/*"]
+packages/
+├── wayback/            # library: nothing project specific
+├── app_types/
+├── app_store/          # Store base class (abc.ABC)
+├── app_store_sqlite/   # class SqliteStore(Store)
+├── app_store_factory/  # connect(url) -> Store
+└── app_ingest/         # IngestService
+apps/
+└── app_cli/            # argparse -> one service call
+```
+```python
+def connect(url: str) -> Store:
+  if url.startswith(SQLITE_SCHEME):
+    return SqliteStore(url)
+  if url.startswith(POSTGRES_SCHEME):
+    return PgStore(url)
+  raise StoreError(f"unknown store scheme: {url!r}")
+```
+
 ## Rules
 - Shebang: `#!/usr/bin/env python`
 - **2-space indent** (deliberate)

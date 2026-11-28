@@ -18,6 +18,32 @@ src/
     └── mutex.ts
 ```
 
+## Workspace Layout
+One pnpm workspace package per use case, apps apart from packages (SKILL.md Universal Rule 14). The `src/` layout above is the inside of one package.
+```
+pnpm-workspace.yaml     # packages: ["packages/*", "apps/*"]
+packages/
+├── wayback/            # library: nothing project specific
+├── types/              # @app/types: shared shapes
+├── store/              # @app/store: Store interface only
+├── store-sqlite/       # implements Store
+├── store-postgres/
+├── store-factory/      # createStore(url): the one place naming both
+└── ingest/             # @app/ingest: ingest.service.ts
+apps/
+├── cli/                # args -> one service call
+└── web/                # Vue or route handlers -> service calls
+```
+```ts
+// packages/store-factory/src/index.ts
+export async function createStore(url: string): Promise<Store> {
+  if (url.startsWith(SQLITE_SCHEME)) return SqliteStore.open(url);
+  if (url.startsWith(POSTGRES_SCHEME)) return PgStore.open(url);
+  throw new StoreError(`unknown store scheme: ${url}`);
+}
+```
+Packages import each other by name (`@app/store`) through `workspace:*`, never by relative path across package roots.
+
 ## Error Classes
 ```ts
 export class AppError extends Error {
