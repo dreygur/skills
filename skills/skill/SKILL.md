@@ -1,7 +1,7 @@
 ---
 name: dreygur-skill
 description: 'Use when writing any code for dreygur in Go, TypeScript, JavaScript, Rust, Python, or PHP/Laravel/WordPress. Trigger on "write code in my style", "follow my patterns", "use my architecture", "create a new project", "add a service/repository/handler", when ordering functions within a file, when writing tests or a commit message, when writing a README, doc, comment, or PR body that should not read as machine-written, or when reviewing code for style violations. Also applies the Karpathy behavior guidelines: think before coding, simplicity first, surgical changes, goal driven execution. Applies structured thinking (restate, three interpretations, strongest counter case, final answer) to judgment and design questions. Reviews plans and design docs with EGM before building, falling back to the workflow''s own review when EGM cannot run.'
-version: 2.14.6
+version: 2.15.0
 ---
 
 # dreygur Coding Style
@@ -113,6 +113,31 @@ Evidence of correctness is a test that runs the code. A clean `cargo build`, `ts
 When the task is fixing a bug: write the test that reproduces it first, run it, watch it fail, then write the fix, then watch it pass. This is the one case where test-first is mandatory rather than a preference.
 
 Before writing tests, read `references/testing.md`: where tests go, what to mock, and the test anti-patterns.
+
+### 14. One Package per Use Case
+A project grows by adding packages, not by growing one. Each use case gets its own package: a Rust crate, a Go package under `internal/` or its own module, a pnpm or uv workspace package, a Composer package. Zed, Deno and oxc are the models: Zed splits `http_client` (the trait) from `reqwest_client` (one implementation) and `cloud_api_types` from `cloud_api_client`; Deno keeps one capability per crate in `ext/`, reusable crates with no Deno inside in `libs/`, and a thin `cli`; oxc gives each pipeline stage its own crate (`oxc_parser`, `oxc_semantic`, `oxc_minifier`) over a shared `oxc_ast`.
+
+Tiers, where a package imports only from tiers above it in this table:
+
+| Tier | Holds | Example |
+|---|---|---|
+| Libraries | reusable code with nothing from the project; could be published as is | a paced HTTP client, a Wayback Machine client, Deno `libs/lockfile` |
+| Types | shared data shapes, no I/O | Zed `cloud_api_types`, oxc `oxc_ast` |
+| Contracts | the trait or interface a use case needs, nothing else | Zed `http_client` |
+| Implementations | one package per backend or source | Zed `reqwest_client`, `store-sqlite`, `store-postgres` |
+| Factories | one function that picks an implementation from config or a URL | `store-factory`: `connect(url) -> Arc<dyn Store>` |
+| Logic | pure use case code, no I/O | oxc `oxc_minifier`, a backtest engine |
+| Services | one per use case: calls contracts, holds validation, mapping, transactions | `ingest-service` |
+| Apps | parse input, build implementations through the factory, call one service | Deno `cli`, `apps/*` |
+
+- **Factory.** Callers depend on the contract, never on an implementation. The factory is the only code besides the app that names concrete types. It lives above the implementations, in its own small package or in the app, because it must import each one.
+- **Service layer.** Apps, handlers and UI call services, never a client or store directly (see Layers Talk Only to Their Neighbor).
+- **Split** when code serves a separate use case, could be reused without the project, or gains a second implementation. A contract package splits from its implementation only once that second implementation or a boundary mock exists (rule 1); until then the implementation package is the contract.
+- **Do not split** a helper with one caller, or one use case across packages so each change touches several (Shotgun Surgery), or a use case small enough to read on one screen with a single caller; it stays a module until it grows or gains a second caller.
+- Implementations never import each other. A cycle means the split is wrong.
+- Name packages `<project>-<use case>` (`dse-store`, `dse-store-sqlite`), and libraries by what they do alone (`wayback`).
+
+Each language file shows the layout under Workspace Layout.
 
 ---
 
@@ -574,6 +599,10 @@ To review a diff or branch, follow `references/review.md`. This list is its Stan
 - A field or method made `public`/`internal` without being asked
 - A controller, handler, or UI component calling a DB query, driver, or raw socket directly, skipping the service layer
 - A layer that only forwards to the next one (fails the deletion test)
+- A new use case added as a module inside an existing package instead of its own package
+- A concrete client or store named outside its factory and the app
+- An implementation package importing another implementation, or any package cycle
+- An app doing work a service should hold (validation, mapping, more than one call to sources or stores)
 - An interface with one implementation and no boundary mock
 - Missing `{}` on a single-line `if`
 - Comment or edit touching code unrelated to the current task

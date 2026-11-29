@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.0
+- Add Universal Rule 14, One Package per Use Case: tiers from libraries to apps, a factory as the only place naming implementations, a service per use case, and when to split or not. Zed, Deno and oxc are the models.
+- Add a Workspace Layout section with a factory example to every language reference: Cargo workspace, Go `internal/` with `go.work`, pnpm and uv workspaces, Composer path packages, WordPress feature folders.
+- Add four review checks for the rule, and a line for it in the per prompt reminder.
+
 ## 2.14.6
 The leftovers hook keeps its state under `${CLAUDE_PLUGIN_DATA}` or `~/.cache`, in a private dir, and writes through a temp file and rename. Shared `/tmp` let another user plant a symlink.
 

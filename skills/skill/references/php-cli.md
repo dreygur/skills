@@ -10,6 +10,17 @@ tool/
 └── composer.json       # "bin": ["bin/toolname"]
 ```
 
+## Workspace Layout
+Commands stay thin: each parses input and calls one service (SKILL.md Universal Rule 14). Once a tool has more than one use case, each goes in its own Composer package under `packages/`, loaded through a `path` repository, and a factory class picks implementations.
+```
+bin/toolname
+packages/
+├── store/              # src/Contracts/Store.php, src/StoreFactory.php
+├── store-sqlite/
+└── sync/               # src/SyncService.php
+src/Commands/           # SyncCommand: args -> SyncService::run()
+```
+
 ## CLI Entry
 ```php
 #!/usr/bin/env php

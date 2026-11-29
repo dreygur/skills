@@ -17,6 +17,37 @@ project/
     ├── google/  ├── store/  └── worker/
 ```
 
+## Workspace Layout
+One package per use case under `internal/`, one binary per app under `cmd/` (SKILL.md Universal Rule 14). A library that could serve other projects gets its own module, joined with `go.work`.
+```
+go.work                 # use ./ and ./wayback
+go.mod
+wayback/                # own go.mod: nothing project specific
+cmd/
+├── ingest/main.go      # flags -> one service call
+└── server/main.go
+internal/
+├── types/              # shared structs
+├── store/store.go      # type Store interface
+├── store/sqlite/       # implements store.Store
+├── store/postgres/
+├── storefactory/       # Open(url) (store.Store, error)
+├── backtest/           # logic, no I/O
+└── ingest/service.go   # type Service struct{ src source.Source; db store.Store }
+```
+`storefactory` is its own package because `store/sqlite` imports `store`; putting `Open` in `store` would make a cycle.
+```go
+func Open(url string) (store.Store, error) {
+    switch scheme(url) {
+    case schemeSQLite:
+        return sqlite.Open(url)
+    case schemePostgres:
+        return postgres.Open(url)
+    }
+    return nil, fmt.Errorf("unknown store scheme: %q", url)
+}
+```
+
 ## Interface First
 ```go
 // methods/interface.go

@@ -150,6 +150,21 @@ plugin/                             plugin/
 └── vendor/
 ```
 
+## Workspace Layout
+One feature folder per use case, each with its own `Init` (SKILL.md Universal Rule 14). A provider that can be swapped gets an interface, one folder per implementation, and a factory that picks one from the saved settings. Reusable code with nothing site specific becomes its own plugin or Composer package.
+```
+plugin/
+├── plugin.php                  # singleton: boots each feature's Init
+├── payments/
+│   ├── Init.php
+│   ├── Contracts/Gateway.php
+│   ├── Gateways/Stripe.php     # implements Gateway
+│   ├── Gateways/Bkash.php
+│   ├── GatewayFactory.php      # from_settings(): Gateway
+│   └── PaymentService.php      # hooks call this, never a gateway
+└── integration/Init.php
+```
+
 ## WordPress Plugin Patterns
 
 ### Hook Registration Location

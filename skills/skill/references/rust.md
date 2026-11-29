@@ -7,6 +7,40 @@ project/
 ├── src/config/mod.rs  └── crates/*/src/{lib.rs,error.rs}
 ```
 
+## Workspace Layout
+One crate per use case (SKILL.md Universal Rule 14). Shared versions live once in `[workspace.dependencies]`.
+```
+Cargo.toml              # [workspace] members, [workspace.dependencies]
+crates/
+├── wayback/            # library: nothing project specific
+├── app-types/          # shared data shapes
+├── app-store/          # trait Store, no implementation
+├── app-store-sqlite/   # impl Store for SqliteStore
+├── app-store-postgres/ # impl Store for PgStore
+├── app-store-factory/  # connect(url): the one place naming both
+├── app-backtest/       # logic, no I/O
+└── app-ingest/         # service: source -> convert -> store
+apps/
+├── app-cli/            # clap args -> one service call
+└── app-server/         # axum routes -> one service call
+```
+```rust
+// app-store-factory/src/lib.rs
+pub async fn connect(url: &str) -> Result<Arc<dyn Store>> {
+    match scheme(url) {
+        SQLITE => Ok(Arc::new(SqliteStore::connect(url).await?)),
+        POSTGRES => Ok(Arc::new(PgStore::connect(url).await?)),
+        other => Err(StoreError::Scheme(other.into())),
+    }
+}
+
+// app-ingest/src/service.rs
+pub struct IngestService { source: Arc<dyn MarketSource>, store: Arc<dyn Store> }
+impl IngestService {
+    pub async fn day_end(&self, from: NaiveDate, to: NaiveDate) -> Result<IngestReport> { ... }
+}
+```
+
 ## Error Types (`thiserror` always)
 ```rust
 #[derive(thiserror::Error, Debug)]
