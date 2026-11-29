@@ -133,7 +133,7 @@ Tiers, where a package imports only from tiers above it in this table:
 - **Factory.** Callers depend on the contract, never on an implementation. The factory is the only code besides the app that names concrete types. It lives above the implementations, in its own small package or in the app, because it must import each one.
 - **Service layer.** Apps, handlers and UI call services, never a client or store directly (see Layers Talk Only to Their Neighbor).
 - **Split** when code serves a separate use case, could be reused without the project, or gains a second implementation. A contract package splits from its implementation only once that second implementation or a boundary mock exists (rule 1); until then the implementation package is the contract.
-- **Do not split** a helper with one caller, or one use case across packages so each change touches several (Shotgun Surgery).
+- **Do not split** a helper with one caller, or one use case across packages so each change touches several (Shotgun Surgery), or a use case small enough to read on one screen with a single caller; it stays a module until it grows or gains a second caller.
 - Implementations never import each other. A cycle means the split is wrong.
 - Name packages `<project>-<use case>` (`dse-store`, `dse-store-sqlite`), and libraries by what they do alone (`wayback`).
 
